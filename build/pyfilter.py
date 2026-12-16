@@ -25,16 +25,34 @@ QT_DLL_SKIP = re.compile(
     r"ShaderTools|VirtualKeyboard|VirtualKeyboardSettings|LabsStyleKit|Graphs|Charts|"
     r"3DCore|3DRender|3DInput|3DLogic|3DAnimation|3DExtras|WebEngine\w*|WebChannel|"
     r"Bluetooth|Nfc|Positioning|Location|Sensors|SerialPort|Test|Help|Sql|Xml|"
-    r"TextToSpeech|MultimediaQuick)\.dll",
+    r"TextToSpeech|MultimediaQuick)\.dll|"
+    r"PySide6[\\/]opengl32sw\.dll",
     re.IGNORECASE,
 )
 
-# Pluginy a data, ktere k nicemu nejsou: qml tooling, preklady, qml moduly.
+# Pluginy a data, ktere k nicemu nejsou: qml tooling, preklady, qml moduly,
+# nepouzite formaty obrazku (tiff, pdf, icns, tga, wbmp) a platformy/pluginy
+# pro embedded a jine systemy (linuxfb, vnc, eglfs, evdev, certonly TLS...).
+# Oddelovac je / i \ (Windows ma v TOC backslash). Windows nema Qt/ ve ceste
+# k pluginum (PySide6\plugins\...), Linux ano (PySide6/Qt/plugins/...).
+_Q = r"PySide6[/\\](?:Qt[/\\])?"
 PATH_SKIP = re.compile(
-    r"(PySide6/Qt/qml/|PySide6/Qt/translations/|PySide6/Qt/plugins/qmltooling/|"
-    r"PySide6/Qt/plugins/designer/|PySide6/Qt/plugins/sqldrivers/|"
-    r"PySide6/translations/|PySide6/Qt/lib/cmake/|"
-    r"PySide6/Qt/plugins/platformthemes/libqgtk3)"
+    r"(" + _Q + r"qml/|" + _Q + r"translations/|"
+    + _Q + r"plugins[/\\]qmltooling/|"
+    + _Q + r"plugins[/\\]designer/|" + _Q + r"plugins[/\\]sqldrivers/|"
+    r"PySide6[/\\]translations/|" + _Q + r"lib[/\\]cmake/|"
+    + _Q + r"plugins[/\\]platformthemes/|"
+    + _Q + r"plugins[/\\]egldeviceintegrations/|"
+    + _Q + r"plugins[/\\]generic/|"
+    + _Q + r"plugins[/\\]networkinformation/|"
+    + _Q + r"plugins[/\\]xcbglintegrations/|"
+    + _Q + r"plugins[/\\]platforms[/\\](libqlinuxfb|libqvnc|libqvkkhrdisplay|"
+    r"libqeglfs|libqminimalegl|libqminimal|qlinuxfb|qvnc|qvkkhrdisplay|"
+    r"qeglfs|qminimalegl|qminimal|qdirect2d)\.|"
+    + _Q + r"plugins[/\\]imageformats[/\\](libqtiff|libqpdf|libqicns|libqtga|libqwbmp|"
+    r"qtiff|qpdf|qicns|qtga|qwbmp)\.|"
+    + _Q + r"plugins[/\\]tls[/\\](libqcertonlybackend|qcertonlybackend)\.|"
+    + _Q + r"plugins[/\\]platformthemes/libqgtk3)"
 )
 
 # Systemove knihovny, ktere do buildu tahne jen plugin qgtk3 (GTK tema).
@@ -59,6 +77,8 @@ PY_EXCLUDES = [
     "PySide6.QtBluetooth", "PySide6.QtNfc", "PySide6.QtPositioning",
     "PySide6.QtLocation", "PySide6.QtSensors", "PySide6.QtSerialPort",
     "PySide6.QtTextToSpeech", "PySide6.QtMultimediaWidgets", "PySide6.QtQmlModels",
+    # numpy: vizualizer ma vlastni FFT v cistem Pythonu (35 MB uvnitr buildu)
+    "numpy",
 ]
 
 

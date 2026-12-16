@@ -1,4 +1,4 @@
-import sys, os, re, json, random, math, time, urllib.request, urllib.parse, urllib.error
+import sys, os, re, json, random, math, time, array, urllib.request, urllib.parse, urllib.error
 from pathlib import Path
 from string import Template
 from itertools import zip_longest
@@ -14,10 +14,6 @@ try:
 except ImportError:
     serial = None
 
-try:
-    import numpy as np
-except ImportError:  # vizualizer pak zustane bez sloupcu
-    np = None
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
                                QListWidget, QListWidgetItem, QTableWidget, QTableWidgetItem,
                                QLineEdit, QLabel, QPushButton, QSlider, QHeaderView,
@@ -297,8 +293,6 @@ LYR = ROOT / "lyrics"
 PLAYS = ROOT / "plays.json"  # kolikrat se ktera skladba hrala (karta Objevovat)
 def audio_mono(buf):
     """Vzorky zvuku jako mono pole -1..1 (nebo None)."""
-    if np is None:
-        return None
     fmt = buf.format()
     ch = max(1, fmt.channelCount())
     sf = fmt.sampleFormat()
@@ -306,45 +300,129 @@ def audio_mono(buf):
     if not raw:
         return None
     if sf == QAudioFormat.UInt8:
-        a = (np.frombuffer(raw, np.uint8).astype(np.float32) - 128.0) / 128.0
+        a = array.array('B'); a.frombytes(raw)
+        off, inv = 128.0, 1.0 / 128.0
     elif sf == QAudioFormat.Int16:
-        a = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
+        n = len(raw) & ~1
+        if n < 2:
+            return None
+        a = array.array('h'); a.frombytes(raw[:n])
+        off, inv = 0.0, 1.0 / 32768.0
     elif sf == QAudioFormat.Int32:
-        a = np.frombuffer(raw, np.int32).astype(np.float32) / 2147483648.0
+        n = len(raw) & ~3
+        if n < 4:
+            return None
+        a = array.array('i'); a.frombytes(raw[:n])
+        off, inv = 0.0, 1.0 / 2147483648.0
     elif sf == QAudioFormat.Float:
-        a = np.frombuffer(raw, np.float32).copy()
+        n = len(raw) & ~3
+        if n < 4:
+            return None
+        a = array.array('f'); a.frombytes(raw[:n])
+        off, inv = 0.0, 1.0
     else:
         return None
     n = (len(a) // ch) * ch
     if n < 64:
         return None
-    return a[:n].reshape(-1, ch).mean(axis=1)
+    if ch == 1:
+        return [(a[i] - off) * inv for i in range(n)]
+    return [(sum(a[i:i + ch]) / ch - off) * inv for i in range(0, n, ch)]
+
+
+# FFT bez numpy: velikost 4096 (3072 vzorku + doplneni nulami), 2,5 ms na volani.
+_FFT_N = 4096
+_FFT_PLAN = None
+_HANN = {}
+_BANDS = {}
+
+
+def _fft_plan():
+    global _FFT_PLAN
+    if _FFT_PLAN is None:
+        n = _FFT_N
+        bits = n.bit_length() - 1
+        rev = [0] * n
+        for i in range(1, n):
+            rev[i] = (rev[i >> 1] >> 1) | ((i & 1) << (bits - 1))
+        tw, length = [], 2
+        while length <= n:
+            ang = -2.0 * math.pi / length
+            tw.append([complex(math.cos(ang * k), math.sin(ang * k)) for k in range(length // 2)])
+            length <<= 1
+        _FFT_PLAN = (rev, tw)
+    return _FFT_PLAN
+
+
+def _fft(x):
+    n = len(x)
+    rev, tw = _fft_plan()
+    x = [x[rev[i]] for i in range(n)]
+    length = 2
+    for ws in tw:
+        half = length >> 1
+        for i in range(0, n, length):
+            for k in range(half):
+                u = x[i + k]
+                t = x[i + k + half] * ws[k]
+                x[i + k] = u + t
+                x[i + k + half] = u - t
+        length <<= 1
+    return x
+
+
+def _hann(n):
+    w = _HANN.get(n)
+    if w is None:
+        w = _HANN[n] = [0.5 - 0.5 * math.cos(2.0 * math.pi * i / (n - 1)) for i in range(n)]
+    return w
+
+
+def _band_ranges(sr, bands):
+    key = (sr, bands)
+    r = _BANDS.get(key)
+    if r is None:
+        ratio = (min(16000.0, sr / 2.0) / 45.0) ** (1.0 / bands)
+        r = []
+        for i in range(bands):
+            e0 = 45.0 * (ratio ** i)
+            e1 = e0 * ratio
+            k0 = max(1, int(math.ceil(e0 * _FFT_N / sr)))
+            k1 = min(_FFT_N // 2 + 1, int(math.ceil(e1 * _FFT_N / sr)))
+            r.append((k0, k1, e0))
+        _BANDS[key] = r
+    return r
 
 
 def spectrum_of(mono, sr, bands=44):
     """Uroven pasem 0..1 z mono vzorku (pro sloupce vizualizeru)."""
-    if np is None or mono is None:
+    if mono is None:
         return [0.0] * bands
-    mono = np.asarray(mono, dtype=np.float32)[-8192:]
-    mono = mono - mono.mean()
-    if len(mono) < 512:
+    mono = mono[-3072:]
+    n = len(mono)
+    if n < 512:
         return [0.0] * bands
     sr = max(8000, sr)
-    win = np.hanning(len(mono))
-    mag = np.abs(np.fft.rfft(mono * win)) / (win.sum() * 0.5)
-    freqs = np.fft.rfftfreq(len(mono), 1.0 / sr)
-    edges = np.geomspace(45.0, min(16000.0, sr / 2.0), bands + 1)
+    mean = sum(mono) / n
+    win = _hann(n)
+    x = [complex((mono[i] - mean) * win[i], 0.0) for i in range(n)]
+    x += [0j] * (_FFT_N - n)
+    X = _fft(x)
+    scale = 1.0 / (sum(win) * 0.5)
+    mag = [abs(X[k]) * scale for k in range(_FFT_N // 2 + 1)]
     out = []
-    for i in range(bands):
-        m = (freqs >= edges[i]) & (freqs < edges[i + 1])
-        if not m.any():
+    for k0, k1, e0 in _band_ranges(sr, bands):
+        if k1 <= k0:
             out.append(0.0)
             continue
         # RMS pasma: mene skace nez jedina spicka
-        e = float(np.sqrt(np.mean(mag[m] ** 2)))
+        s = 0.0
+        for k in range(k0, k1):
+            s += mag[k] * mag[k]
+        e = math.sqrt(s / (k1 - k0))
         db = 20.0 * math.log10(e + 1e-9)
         # vyssi pasma maji mene energie, pridame sklon +4,5 dB za oktavu
-        tilt = 4.5 * math.log2(max(1.0, edges[i] / 45.0))
+        tilt = 4.5 * math.log2(max(1.0, e0 / 45.0))
         v = (db + tilt + 66.0) / 60.0
         out.append(max(0.0, min(1.0, v)))
     return out
@@ -2460,7 +2538,7 @@ class Main(QMainWindow):
         if mono is None:
             return
         # kratke okno FFT skace; spojime posledni kousky do delsiho okna
-        self.ahist = mono if self.ahist is None else np.concatenate([self.ahist, mono])[-3072:]
+        self.ahist = mono if self.ahist is None else (self.ahist + mono)[-3072:]
         now = time.monotonic()
         if now - self.vis_last < 0.016:
             return
