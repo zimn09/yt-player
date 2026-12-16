@@ -1,0 +1,13 @@
+[package]
+name = "yt_library_player"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+eframe = "0.29"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+rodio = { version = "0.20", features = ["symphonia-isomp4", "symphonia-aac", "mp3"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+ureq = "2"
