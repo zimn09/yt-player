@@ -7,22 +7,26 @@ import os
 import sys
 
 sys.path.insert(0, SPECPATH)
-from pyfilter import PY_EXCLUDES, filter_toc  # noqa: E402
+from pyfilter import (PY_EXCLUDES, filter_toc, filter_ytdlp_hiddenimports,  # noqa: E402
+                      filter_ytdlp_datas)
 from PyInstaller.utils.hooks import collect_all  # noqa: E402
 
 APP = os.environ.get("YTP_APP", "YTPlayer")
 MAIN = os.path.join(SPECPATH, os.environ.get("YTP_MAIN", "launcher.py"))
 ONEDIR = os.environ.get("YTP_ONEDIR", "1") == "1"
+UPX = os.environ.get("YTP_UPX", "0") == "1"
+UPX_DIR = os.environ.get("YTP_UPX_DIR") or None
 ICON = os.path.join(SPECPATH, "ytplayer.png")
 
 datas = []
 binaries = []
 hiddenimports = []
-for pkg in ("yt_dlp", "certifi"):
+for pkg in ("yt_dlp", "yt_dlp_ejs", "certifi"):
     d, b, h = collect_all(pkg)
     datas += d
     binaries += b
     hiddenimports += h
+hiddenimports = filter_ytdlp_hiddenimports(hiddenimports)
 
 a = Analysis(
     [MAIN],
@@ -35,11 +39,11 @@ a = Analysis(
     runtime_hooks=[],
     excludes=PY_EXCLUDES,
     noarchive=False,
-    optimize=1,
+    optimize=2,
 )
 
 a.binaries = filter_toc(a.binaries)
-a.datas = filter_toc(a.datas)
+a.datas = filter_ytdlp_datas(filter_toc(a.datas))
 
 pyz = PYZ(a.pure)
 
@@ -81,8 +85,9 @@ else:
         debug=False,
         bootloader_ignore_signals=False,
         strip=False,
-        upx=False,
+        upx=UPX,
         upx_exclude=[],
+        upx_dir=UPX_DIR,
         runtime_tmpdir=None,
         console=False,
         disable_windowed_traceback=True,

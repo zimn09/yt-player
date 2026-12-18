@@ -13,7 +13,8 @@ def selftest(path):
     parts = []
     try:
         import yt_dlp
-        parts.append("yt_dlp ok " + yt_dlp.version.__version__)
+        from yt_dlp.extractor.youtube import YoutubeIE
+        parts.append("yt_dlp ok " + yt_dlp.version.__version__ + f", youtube: {bool(YoutubeIE._VALID_URL)}")
     except Exception as e:
         parts.append("yt_dlp FAIL " + repr(e))
     try:

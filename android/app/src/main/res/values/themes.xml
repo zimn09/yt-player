@@ -1,6 +1,6 @@
 <resources>
     <style name="Theme.YTPlayer" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#0B0910</item>
+        <item name="android:windowBackground">#121214</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>

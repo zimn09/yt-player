@@ -2,19 +2,18 @@ __pycache__/
 *.pyc
 
 # build vystupy a docasne soubory
+build/yt_library_player.py
 build/out-linux/
 build/out-microbit/
 build/out-win/
 build/work-linux/
 build/work-microbit/
-desktop_app/dist_linux/
-desktop_app/dist_win/
 dist/
 
 # prostredi a cache
 microbit/venv/
+microbit/.venv/
 android/.gradle/
 android/build/
 android/app/build/
-android_apk/.buildozer/
-yt_player_rs/target/
+android/local.properties

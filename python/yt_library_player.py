@@ -62,19 +62,19 @@ SECTIONS = [(n, qs + [f"{qs[0]} best songs ever", f"{qs[0]} official music video
 #   --glass-radius    -> GLASS["glass_radius"]  zaobleni rohu (px)
 #   --bg-brightness   -> GLASS["bg_brightness"] jas pozadi (0-1)
 GLASS = {
-    "glass_blur": 45,        # rozmazani pozadi
-    "glass_opacity": 0.45,   # pruhlednost panelu
-    "glass_border": 0.08,    # sila bileho ramecku
-    "glass_radius": 16,      # zaobleni panelu
+    "glass_blur": 0,
+    "glass_opacity": 1.0,
+    "glass_border": 1.0,
+    "glass_radius": 8,       # zaobleni panelu
     "bg_brightness": 0.45,   # jas pozadi (0-1)
-    "bg_scale": 1.10,        # mirne zvetseni pozadi, aby nebyly prazdne okraje
-    "fade_ms": 600,          # delka prechodu pri zmene obalu
-    "panel_gap": 18,         # mezera mezi panely
-    "page_pad": 18,          # vnejsi okraj okna
-    "accent": "#35e08c",
-    "accent_2": "#7c5cff",
-    "text": "#ece9f5",
-    "text_dim": "#a49fba",
+    "bg_scale": 1.0,
+    "fade_ms": 200,
+    "panel_gap": 10,         # mezera mezi panely
+    "page_pad": 12,          # vnejsi okraj okna
+    "accent": "#5aa87f",
+    "accent_2": "#5aa87f",
+    "text": "#e8e8e8",
+    "text_dim": "#8f8f8f",
 }
 
 
@@ -89,90 +89,77 @@ if ANDROID:  # telefon: mensi rozmazani a kratsi prechody
     GLASS["fade_ms"] = 250
 
 GL_R = GLASS["glass_radius"]
-GL_PANEL = _rgba("#12141a", GLASS["glass_opacity"])
-GL_PANEL_SOFT = _rgba("#12141a", min(1.0, GLASS["glass_opacity"] * 1.5))
-GL_PANEL_STRONG = _rgba("#12141a", min(1.0, GLASS["glass_opacity"] + 0.13))
-GL_BORDER = f"1px solid rgba(255, 255, 255, {GLASS['glass_border']:.2f})"
+GL_PANEL = "#171719"
+GL_PANEL_SOFT = "#1c1c1f"
+GL_PANEL_STRONG = "#18181a"
+GL_BORDER = "1px solid #2c2c30"
 
 # QSS neumi CSS promenne, proto je sablona plnena z GLASS pres $placeholdery.
 QSS = Template("""
 QMainWindow, QWidget { background: transparent; color: $text; font-size: 13px; }
 QLabel { background: transparent; }
-QDialog, QMessageBox, QInputDialog { background: #12121a; border-radius: $r; }
+QDialog, QMessageBox, QInputDialog { background: #1a1a1c; border-radius: $r; }
 QDialog QLabel, QMessageBox QLabel, QInputDialog QLabel { color: $text; }
 
-/* sklenene panely: bocni panel, hlavni plocha, spodni prehravac */
+/* panely: bocni panel, hlavni plocha, spodni prehravac */
 QWidget#glass, QWidget#main, QWidget#bar {
     background: $panel;
     border: $border;
     border-radius: $r;
 }
-/* prehravac: o neco hustsi sklo + svetly odlesk nahore */
-QWidget#bar {
-    background: $panel_strong;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-top: 1px solid rgba(255, 255, 255, 0.20);
-}
+QWidget#bar { background: $panel_strong; }
 QWidget#glassSoft { background: $panel_soft; border: $border; border-radius: $r; }
-QWidget#hdr {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-        stop:0 rgba(76, 42, 99, 140), stop:0.45 rgba(43, 47, 99, 115),
-        stop:1 rgba(18, 18, 26, 140));
-    border: $border;
-    border-radius: $r;
-}
+QWidget#hdr { background: $panel_soft; border: $border; border-radius: $r; }
 
-QScrollBar:vertical { background: transparent; width: 10px; margin: 0; }
-QScrollBar::handle:vertical { background: rgba(255, 255, 255, 0.18); border-radius: 5px; min-height: 30px; }
-QScrollBar::handle:vertical:hover { background: rgba(255, 255, 255, 0.30); }
+QScrollBar:vertical { background: transparent; width: 8px; margin: 0; }
+QScrollBar::handle:vertical { background: #3a3a3e; border-radius: 4px; min-height: 30px; }
+QScrollBar::handle:vertical:hover { background: #4a4a50; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
 
 /* panel s textem skladby */
 QScrollArea { background: transparent; border: none; }
 
-/* seznam v bocnim panelu = sklenene polozky */
-QListWidget { background: transparent; border: none; padding: 4px 6px; outline: none; }
-QListWidget::item { padding: 13px 14px; margin: 2px 2px; border-radius: 10px; color: $dim; border: 1px solid transparent; }
-QListWidget::item:hover { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; }
-QListWidget::item:selected { background: rgba(53, 224, 140, 0.14); border: 1px solid rgba(53, 224, 140, 0.38); color: $accent; font-weight: bold; }
+/* seznam v bocnim panelu */
+QListWidget { background: transparent; border: none; padding: 2px; outline: none; }
+QListWidget::item { padding: 9px 10px; border-radius: 6px; color: $dim; }
+QListWidget::item:hover { background: #202024; color: $text; }
+QListWidget::item:selected { background: #24332c; color: $accent; }
 
 /* hledani */
-QLineEdit { background: rgba(255, 255, 255, 0.06); border: $border; border-radius: 999px; padding: 12px 22px; color: $text; selection-background-color: $accent2; }
-QLineEdit:hover { background: rgba(255, 255, 255, 0.09); }
-QLineEdit:focus { border: 1px solid rgba(53, 224, 140, 0.55); background: rgba(255, 255, 255, 0.10); }
+QLineEdit { background: #141416; border: 1px solid #2c2c30; border-radius: 6px; padding: 9px 12px; color: $text; selection-background-color: $accent; }
+QLineEdit:focus { border: 1px solid $accent; }
 
 /* tabulka skladeb */
 QTableWidget { background: transparent; border: none; gridline-color: transparent; outline: none; }
-QTableWidget::item { padding: 8px 12px; border-radius: 10px; color: $text; background: transparent; }
+QTableWidget::item { padding: 4px 8px; color: $text; background: transparent; }
 QTableWidget::item:hover { background: transparent; }
 QTableWidget::item:selected { background: transparent; color: $text; }
-QHeaderView::section { background: transparent; color: $dim; border: none; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding: 14px 12px; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; }
+QHeaderView::section { background: transparent; color: $dim; border: none; border-bottom: 1px solid #2c2c30; padding: 10px 8px; font-size: 11px; font-weight: bold; }
 
 /* kontextove menu */
-QMenu { background: rgba(20, 20, 28, 0.98); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: $r; padding: 6px; }
-QMenu::item { padding: 8px 22px; border-radius: 8px; }
-QMenu::item:selected { background: rgba(124, 92, 255, 0.85); color: #fff; }
-QMenu::separator { height: 1px; background: rgba(255, 255, 255, 0.10); margin: 6px 4px; }
+QMenu { background: #1a1a1c; border: 1px solid #2c2c30; border-radius: 6px; padding: 4px; }
+QMenu::item { padding: 7px 18px; border-radius: 4px; }
+QMenu::item:selected { background: #2a2a2e; color: #ffffff; }
+QMenu::separator { height: 1px; background: #2c2c30; margin: 5px 4px; }
 
-/* tlacitka jako vrstvene sklo */
-QPushButton { background: rgba(255, 255, 255, 0.06); border: $border; border-radius: 12px; font-size: 18px; padding: 6px 10px; color: $dim; }
-QPushButton:hover { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.20); color: #fff; }
-QPushButton:pressed { background: rgba(255, 255, 255, 0.16); }
-QPushButton#play { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #52efaa, stop:1 $accent); color: #04120b; border: 1px solid rgba(255, 255, 255, 0.30); border-radius: 24px; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; font-size: 19px; font-weight: bold; }
-QPushButton#play:hover { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #7df7bf, stop:1 #46eda0); border: 1px solid rgba(255, 255, 255, 0.60); }
-QPushButton#accent { background: $accent; color: #04120b; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 19px; padding: 9px 24px; font-size: 12px; font-weight: bold; }
-QPushButton#accent:hover { background: #5ceba4; }
-QPushButton#ghost { background: rgba(255, 255, 255, 0.07); color: $text; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 19px; padding: 8px 20px; font-size: 12px; font-weight: bold; }
-QPushButton#ghost:hover { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.28); }
+/* tlacitka */
+QPushButton { background: #202024; border: 1px solid #2c2c30; border-radius: 6px; font-size: 14px; padding: 6px 10px; color: $text; }
+QPushButton:hover { background: #2a2a2e; border: 1px solid #3a3a40; }
+QPushButton:pressed { background: #333338; }
+QPushButton#play { background: $accent; color: #0c1a13; border: none; border-radius: 22px; min-width: 44px; max-width: 44px; min-height: 44px; max-height: 44px; font-size: 17px; font-weight: bold; }
+QPushButton#play:hover { background: #6cba90; }
+QPushButton#accent { background: $accent; color: #0c1a13; border: none; border-radius: 6px; padding: 8px 18px; font-size: 13px; font-weight: bold; }
+QPushButton#accent:hover { background: #6cba90; }
+QPushButton#ghost { background: #202024; color: $text; border: 1px solid #2c2c30; border-radius: 6px; padding: 8px 16px; font-size: 13px; }
+QPushButton#ghost:hover { background: #2a2a2e; }
 
-/* posuvnik prubehu: tenka lista, gradient, uchyt jen pri najeti mysi */
+/* posuvnik prubehu */
 QSlider { background: transparent; }
-QSlider::groove:horizontal { height: 3px; background: rgba(255, 255, 255, 0.12); border: none; border-radius: 2px; }
+QSlider::groove:horizontal { height: 4px; background: #2e2e32; border: none; border-radius: 2px; }
 QSlider::add-page:horizontal { background: transparent; }
-QSlider::sub-page:horizontal { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 $accent, stop:1 #46e6c0); border-radius: 2px; }
-QSlider::handle:horizontal { background: transparent; width: 12px; height: 12px; margin: -5px 0px; border-radius: 6px; }
-QSlider:hover::sub-page:horizontal { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 $accent, stop:1 $accent2); }
+QSlider::sub-page:horizontal { background: $accent; border-radius: 2px; }
+QSlider::handle:horizontal { background: transparent; width: 12px; height: 12px; margin: -4px 0px; border-radius: 6px; }
 QSlider:hover::handle:horizontal { background: #ffffff; }
 """).substitute(text=GLASS["text"], dim=GLASS["text_dim"], accent=GLASS["accent"],
                 accent2=GLASS["accent_2"], panel=GL_PANEL, panel_soft=GL_PANEL_SOFT,
@@ -518,12 +505,8 @@ class Bars(QWidget):
         n = self.N
         gap = max(3.0, w * 0.009)
         bw = max(2.0, (w - gap * (n - 1)) / n)
-        g = QLinearGradient(0, h, 0, 0)
-        g.setColorAt(0.0, QColor(70, 200, 150, 215))
-        g.setColorAt(0.55, QColor(120, 190, 240, 215))
-        g.setColorAt(1.0, QColor(176, 162, 240, 215))
         p.setPen(Qt.NoPen)
-        p.setBrush(g)
+        p.setBrush(QColor(GLASS["accent"]))
         cy = h * 0.5
         half = (cy - 6) * 0.86
         for i in range(n):
@@ -531,22 +514,21 @@ class Bars(QWidget):
             lv = max(self.MIN_V, min(1.0, self.levels[i]))
             bh = max(3.0, lv * half)
             x = i * (bw + gap)
-            p.drawRoundedRect(QRectF(x, cy - bh, bw, bh * 2), bw * 0.5, bw * 0.5)
+            p.drawRoundedRect(QRectF(x, cy - bh, bw, bh * 2), 2.0, 2.0)
         p.end()
 
 
-LYR_NORMAL = "color:#a49fba;font-size:15px;font-weight:600;background:transparent"
-LYR_ACTIVE = "color:#ffffff;font-size:17px;font-weight:800;background:transparent"
-# mala kulata ikona (karaoke rezim, zavreni) - bez velkeho paddingu
-ICON_BTN = ("QPushButton{background:rgba(255,255,255,0.07);color:%s;border:1px solid rgba(255,255,255,0.16);"
-            "border-radius:19px;font-size:15px;font-weight:bold;padding:0;}"
-            "QPushButton:hover{background:rgba(255,255,255,0.13);}")
+LYR_NORMAL = "color:#8f8f8f;font-size:15px;background:transparent"
+LYR_ACTIVE = "color:#ffffff;font-size:17px;font-weight:bold;background:transparent"
+ICON_BTN = ("QPushButton{background:#202024;color:%s;border:1px solid #2c2c30;"
+            "border-radius:6px;font-size:14px;padding:0;}"
+            "QPushButton:hover{background:#2a2a2e;}")
 
 
 def icon_btn_style(color, d=40, fs=None):
-    return ("QPushButton{background:rgba(255,255,255,0.07);color:%s;border:1px solid rgba(255,255,255,0.16);"
-            "border-radius:%dpx;font-size:%dpx;font-weight:bold;padding:0;}"
-            "QPushButton:hover{background:rgba(255,255,255,0.13);}") % (color, d // 2, fs or max(14, d // 3))
+    return ("QPushButton{background:#202024;color:%s;border:1px solid #2c2c30;"
+            "border-radius:6px;font-size:%dpx;padding:0;}"
+            "QPushButton:hover{background:#2a2a2e;}") % (color, fs or max(13, d // 3))
 
 
 def scaled_css(css, s):
@@ -568,13 +550,13 @@ def scaled_css(css, s):
 # Volby textoveho rezimu se ukladaji do ROOT/focus.json.
 FOCUS_JSON = ROOT / "focus.json"
 GRADIENTS = {
-    "Fialová noc": ((76, 42, 99), (43, 47, 99), (11, 9, 16)),
-    "Modrá noc": ((30, 52, 120), (22, 38, 82), (8, 10, 20)),
-    "Černá": ((34, 34, 40), (18, 18, 24), (8, 8, 10)),
-    "Růžová": ((110, 40, 90), (52, 30, 72), (10, 8, 14)),
-    "Zelená": ((24, 86, 74), (20, 52, 60), (8, 12, 14)),
+    "Fialová noc": ((24, 22, 30), (20, 19, 26), (14, 14, 18)),
+    "Modrá noc": ((20, 24, 32), (16, 19, 26), (12, 13, 16)),
+    "Černá": ((20, 20, 21), (17, 17, 18), (13, 13, 14)),
+    "Růžová": ((28, 22, 26), (21, 18, 22), (14, 13, 15)),
+    "Zelená": ((20, 26, 24), (16, 21, 20), (12, 14, 14)),
 }
-FOCUS = {"font": "", "weight": 900, "italic": False, "color": "#ffffff",
+FOCUS = {"font": "", "weight": 700, "italic": False, "color": "#ffffff",
          "bg": "Fialová noc", "size": 100, "style": "Více řádků"}
 TEXT_STYLES = ("Více řádků", "Dva řádky", "Jeden řádek")
 
@@ -809,19 +791,12 @@ class RowDelegate(QStyledItemDelegate):
         full = QRectF(4.0 * s, opt.rect.top() + 3.0 * s,
                       max(10.0, self.view.viewport().width() - 8.0 * s), opt.rect.height() - 6.0 * s)
         path = QPainterPath()
-        path.addRoundedRect(full, 10 * s, 10 * s)
+        path.addRoundedRect(full, 6 * s, 6 * s)
         p.setClipRect(opt.rect)
         if row == self.playing:
-            p.fillPath(path, QColor(45, 212, 170, 48))
-            pen = QPen(QColor(140, 255, 215, 95))
-            pen.setWidthF(1.0)
-            p.setPen(pen)
-            p.setBrush(Qt.NoBrush)
-            p.drawPath(path)
+            p.fillPath(path, QColor(90, 168, 127, 40))
         elif row == self.hover:
-            p.fillPath(path, QColor(255, 255, 255, 16))
-        elif row % 2 == 1:  # zebra: liche radky o neco svetlejsi
-            p.fillPath(path, QColor(255, 255, 255, 12))
+            p.fillPath(path, QColor(255, 255, 255, 14))
         p.restore()
         o = QStyleOptionViewItem(opt)
         o.state &= ~(QStyle.State_Selected | QStyle.State_MouseOver)
@@ -831,7 +806,7 @@ class RowDelegate(QStyledItemDelegate):
 class FocusSettings(QDialog):
     """Nastaveni textoveho rezimu: styl pisma a podklad."""
 
-    COLORS = (("Bílá", "#ffffff"), ("Zelená", "#35e08c"), ("Fialová", "#b6a6ff"),
+    COLORS = (("Bílá", "#ffffff"), ("Zelená", "#5aa87f"), ("Fialová", "#b6a6ff"),
               ("Žlutá", "#ffd166"), ("Růžová", "#ff7ab6"))
 
     def __init__(self, parent):
@@ -905,7 +880,7 @@ class FocusSettings(QDialog):
     def apply(self):
         fam = self.cb_font.currentText()
         FOCUS["font"] = "" if fam == "Výchozí" else fam
-        FOCUS["weight"] = self.cb_weight.currentData() or 900
+        FOCUS["weight"] = self.cb_weight.currentData() or 700
         FOCUS["italic"] = self.chk_italic.isChecked()
         FOCUS["color"] = self.cb_color.currentData() or "#ffffff"
         FOCUS["bg"] = self.cb_bg.currentText()
@@ -972,9 +947,8 @@ class Main(QMainWindow):
         except Exception:
             self.abuf = None
 
-        brand = QLabel("♪  YT Player")
-        brand.setStyleSheet("font-size:20px;font-weight:800;color:#fff;padding:8px 8px 14px 8px;letter-spacing:0.3px")
-        brand.setText(f"<span style='color:{GLASS['accent']}'>♪</span>  YT Player")
+        brand = QLabel("YT Player")
+        brand.setStyleSheet("font-size:17px;font-weight:bold;color:#ffffff;padding:6px 6px 12px 6px")
         self.brand = brand
         self.side = QListWidget()
         self.side.currentRowChanged.connect(self.on_section)
@@ -985,7 +959,7 @@ class Main(QMainWindow):
         sidel.setSpacing(12)
         sidel.addWidget(brand)
         sidel.addWidget(self.side)
-        self.b_settings = QPushButton("⚙   Nastavení")
+        self.b_settings = QPushButton("Nastavení")
         self.b_settings.setObjectName("ghost")
         self.b_settings.setToolTip("Nastavení vzhledu a textu")
         self.b_settings.setCursor(Qt.PointingHandCursor)
@@ -1007,27 +981,23 @@ class Main(QMainWindow):
         hs = 76 if ANDROID else 112
         self.h_cover.setFixedSize(hs, hs)
         self.h_cover.setStyleSheet(
-            "background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);"
-            f"border-radius: 14px; color: rgba(255,255,255,0.28); font-size: {hs // 3}px;")
+            "background: #202024; border: 1px solid #2c2c30;"
+            f"border-radius: 6px; color: #6a6a6a; font-size: {hs // 3}px;")
         self.h_cover.setAlignment(Qt.AlignCenter)
-        self.h_cover.setText("♪")
-        self.h_kind = QLabel("KNIHOVNA")
-        self.h_kind.setStyleSheet("color:rgba(255,255,255,0.72);font-size:10px;font-weight:bold;letter-spacing:1.6px")
+        self.h_kind = QLabel("Knihovna")
+        self.h_kind.setStyleSheet("color:#8f8f8f;font-size:11px")
         self.h_title = QLabel("Knihovna")
-        self.h_title.setStyleSheet(f"font-size:{20 if ANDROID else 30}px;font-weight:800;color:#fff;letter-spacing:-0.3px")
+        self.h_title.setStyleSheet(f"font-size:{18 if ANDROID else 24}px;font-weight:bold;color:#ffffff")
         self.status = QLabel("")
-        self.status.setStyleSheet("color:rgba(255,255,255,0.66);font-size:12px")
-        self.b_playall = QPushButton("▶   Přehrát")
+        self.status.setStyleSheet("color:#8f8f8f;font-size:12px")
+        self.b_playall = QPushButton("Přehrát")
         self.b_playall.setObjectName("accent")
-        self.b_shuffleall = QPushButton("⤮   Náhodně")
+        self.b_shuffleall = QPushButton("Náhodně")
         self.b_shuffleall.setObjectName("ghost")
         self.b_playall.clicked.connect(lambda: self.play_all(False))
         self.b_shuffleall.clicked.connect(lambda: self.play_all(True))
         for b in (self.b_playall, self.b_shuffleall):
             b.setCursor(Qt.PointingHandCursor)
-        # zelene tlacitko dostane jemny zeleny stin
-        self.b_playall.setGraphicsEffect(
-            self.panel_shadow(self.b_playall, blur=16, dy=4, color=QColor(30, 215, 96, 90)))
         htext = QVBoxLayout()
         htext.setSpacing(8)
         htext.addStretch()
@@ -1062,7 +1032,7 @@ class Main(QMainWindow):
         self.h_bg.lower()
 
         self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels(["NÁZEV", "INTERPRET", "STAŽENO", "DÉLKA"])
+        self.table.setHorizontalHeaderLabels(["Název", "Interpret", "Staženo", "Délka"])
         for i in (0, 1):
             self.table.horizontalHeaderItem(i).setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.table.horizontalHeaderItem(2).setTextAlignment(Qt.AlignHCenter | Qt.AlignVCenter)
@@ -1096,7 +1066,7 @@ class Main(QMainWindow):
         llay.setSpacing(12)
         self.lyr_status = QLabel("")
         self.lyr_status.setWordWrap(True)
-        self.lyr_status.setStyleSheet("color:#a49fba;font-size:12px")
+        self.lyr_status.setStyleSheet("color:#8f8f8f;font-size:12px")
         self.lyr_scroll = QScrollArea()
         self.lyr_scroll.setWidgetResizable(True)
         self.lyr_scroll.setFrameShape(QScrollArea.NoFrame)
@@ -1114,7 +1084,7 @@ class Main(QMainWindow):
         self.lyr.hide()
 
         main = QVBoxLayout()
-        main.setContentsMargins(20, 20, 20, 16)
+        main.setContentsMargins(16, 16, 16, 12)
         main.setSpacing(GLASS["panel_gap"])
         main.addWidget(self.search)
         main.addWidget(head)
@@ -1129,14 +1099,12 @@ class Main(QMainWindow):
         self.cover = QLabel()
         self.cover.setFixedSize(60, 60)
         self.cover.setStyleSheet(
-            "background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12);"
-            "border-radius:12px; color:rgba(255,255,255,0.28); font-size:24px")
+            "background:#202024; border:1px solid #2c2c30; border-radius:6px;")
         self.cover.setAlignment(Qt.AlignCenter)
-        self.cover.setText("♪")
         self.title = QLabel("—")
         self.title.setStyleSheet("font-weight:bold")
         self.artist = QLabel("")
-        self.artist.setStyleSheet("color:#9d97b3;font-size:12px")
+        self.artist.setStyleSheet("color:#8f8f8f;font-size:12px")
         info = QVBoxLayout()
         info.addStretch()
         info.addWidget(self.title)
@@ -1162,14 +1130,13 @@ class Main(QMainWindow):
         for b in (self.b_prev, self.b_next):
             b.setStyleSheet(icon_btn_style(GLASS["text"], 40, 16))
             b.setFixedSize(40, 40)
-        self.b_vis = QPushButton("📊 Vizualizér")
+        self.b_vis = QPushButton("Vizualizér")
         self.b_vis.setObjectName("ghost")
         self.b_vis.setToolTip("Vizualizér: sloupce podle hudby")
         self.b_vis.clicked.connect(lambda: self.toggle_focus(True))
-        self.b_focus = QPushButton("🎤")
-        self.b_focus.setStyleSheet(icon_btn_style(GLASS["text"], 40, 15))
+        self.b_focus = QPushButton("Karaoke")
+        self.b_focus.setObjectName("ghost")
         self.b_focus.setToolTip("Karaoke režim: jen text, název a časová osa")
-        self.b_focus.setFixedSize(40, 40)
         self.b_focus.clicked.connect(self.toggle_focus)
         self.b_prev.clicked.connect(self.prev)
         self.b_play.clicked.connect(self.toggle)
@@ -1186,7 +1153,7 @@ class Main(QMainWindow):
         self.t_tot = QLabel("0:00")
         for t in (self.t_cur, self.t_tot):
             t.setFixedWidth(38)
-            t.setStyleSheet("color:#8f89a6;font-size:11px;font-weight:600")
+            t.setStyleSheet("color:#8f8f8f;font-size:11px")
         self.t_cur.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.t_tot.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.seek = Slider(Qt.Horizontal)
@@ -1213,7 +1180,7 @@ class Main(QMainWindow):
         right = QHBoxLayout()
         right.addStretch()
         vic = QLabel("Hlasitost")
-        vic.setStyleSheet("font-size:12px")
+        vic.setStyleSheet("font-size:12px;color:#8f8f8f")
         right.addWidget(vic)
         right.addWidget(self.vol)
         rightw = QWidget()
@@ -1277,8 +1244,8 @@ class Main(QMainWindow):
         self.toast.setAttribute(Qt.WA_TransparentForMouseEvents, True)
         self.toast.setAlignment(Qt.AlignCenter)
         self.toast.setStyleSheet(
-            "background: rgba(12,10,20,170); color: white; border-radius: 20px;"
-            "padding: 8px 20px; font-size: 20px; font-weight: 600;")
+            "background: #242426; color: #ffffff; border: 1px solid #34343a;"
+            "border-radius: 6px; padding: 6px 14px; font-size: 14px;")
         self.toast_fx = QGraphicsOpacityEffect(self.toast)
         self.toast_fx.setOpacity(0.0)
         self.toast.setGraphicsEffect(self.toast_fx)
@@ -1301,18 +1268,16 @@ class Main(QMainWindow):
         fv.setSpacing(14)
         ftop = QHBoxLayout()
         ftop.addStretch(1)
-        self.b_mode = QPushButton("📊")
-        self.b_mode.setStyleSheet(icon_btn_style(GLASS["text"], 40, 15))
-        self.b_mode.setFixedSize(40, 40)
+        self.b_mode = QPushButton("Vizualizér")
+        self.b_mode.setObjectName("ghost")
         self.b_mode.setToolTip("Vizualizér: sloupce podle hudby")
         self.b_mode.setCursor(Qt.PointingHandCursor)
         self.b_mode.clicked.connect(self.toggle_vis)
         ftop.addWidget(self.b_mode)
         ftop.addSpacing(8)
-        b_set = QPushButton("⚙")
-        b_set.setStyleSheet(icon_btn_style(GLASS["text"], 40, 15))
-        b_set.setFixedSize(40, 40)
-        b_set.setToolTip("Nastavení text režimu")
+        b_set = QPushButton("Nastavení")
+        b_set.setObjectName("ghost")
+        b_set.setToolTip("Nastavení textového režimu")
         b_set.setCursor(Qt.PointingHandCursor)
         b_set.clicked.connect(self.open_focus_settings)
         ftop.addWidget(b_set)
@@ -1342,7 +1307,7 @@ class Main(QMainWindow):
         fv.addWidget(self.f_line)
         self.f_note = QLabel("")
         self.f_note.setAlignment(Qt.AlignCenter)
-        self.f_note.setStyleSheet("color:#a49fba;font-size:18px;font-weight:600;background:transparent")
+        self.f_note.setStyleSheet("color:#8f8f8f;font-size:18px;background:transparent")
         fv.addWidget(self.f_note)
         self.bars = Bars(self.focus)
         self.bars.setVisible(False)
@@ -1379,13 +1344,13 @@ class Main(QMainWindow):
         fv.addLayout(fctl)
         fv.addSpacing(26)
         self.f_title = QLabel("—")
-        self.f_title.setStyleSheet("color:#ffffff;font-size:18px;font-weight:800;background:transparent")
+        self.f_title.setStyleSheet("color:#ffffff;font-size:18px;font-weight:bold;background:transparent")
         self.f_artist = QLabel("")
-        self.f_artist.setStyleSheet("color:#a49fba;font-size:13px;background:transparent")
+        self.f_artist.setStyleSheet("color:#8f8f8f;font-size:13px;background:transparent")
         self.f_cur = QLabel("0:00")
         self.f_tot = QLabel("0:00")
         for lb in (self.f_cur, self.f_tot):
-            lb.setStyleSheet("color:#a49fba;font-size:12px;background:transparent")
+            lb.setStyleSheet("color:#8f8f8f;font-size:12px;background:transparent")
         self.f_seek = Slider(Qt.Horizontal)
         self.f_seek.setRange(0, 1)
         self.f_seek.setMinimumHeight(16)
@@ -1407,17 +1372,16 @@ class Main(QMainWindow):
         self.f_next_cover = QLabel()
         self.f_next_cover.setFixedSize(76, 76)
         self.f_next_cover.setStyleSheet(
-            "background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);border-radius:10px")
+            "background:#202024;border:1px solid #2c2c30;border-radius:6px")
         ncol = QVBoxLayout()
         ncol.setSpacing(3)
         ncol.addStretch()
-        self.f_next_kind = QLabel("DÁLE")
-        self.f_next_kind.setStyleSheet(
-            "color:rgba(255,255,255,0.55);font-size:11px;font-weight:bold;letter-spacing:1.6px;background:transparent")
+        self.f_next_kind = QLabel("Dále")
+        self.f_next_kind.setStyleSheet("color:#8f8f8f;font-size:11px;background:transparent")
         self.f_next_title = QLabel("")
-        self.f_next_title.setStyleSheet("color:#ffffff;font-size:21px;font-weight:800;background:transparent")
+        self.f_next_title.setStyleSheet("color:#ffffff;font-size:20px;font-weight:bold;background:transparent")
         self.f_next_artist = QLabel("")
-        self.f_next_artist.setStyleSheet("color:#a49fba;font-size:14px;background:transparent")
+        self.f_next_artist.setStyleSheet("color:#8f8f8f;font-size:14px;background:transparent")
         ncol.addWidget(self.f_next_kind)
         ncol.addWidget(self.f_next_title)
         ncol.addWidget(self.f_next_artist)
@@ -1459,12 +1423,12 @@ class Main(QMainWindow):
             pass
 
     @staticmethod
-    def panel_shadow(w, blur=32, dy=8, color=None):
-        """Mekky stin (Qt neumi box-shadow v QSS)."""
+    def panel_shadow(w, blur=14, dy=2, color=None):
+        """Jemny stin panelu."""
         eff = QGraphicsDropShadowEffect(w)
         eff.setBlurRadius(blur)
         eff.setOffset(0, dy)
-        eff.setColor(color or QColor(0, 0, 0, 90))
+        eff.setColor(color or QColor(0, 0, 0, 70))
         return eff
 
     def _collect_scale(self):
@@ -1632,34 +1596,9 @@ class Main(QMainWindow):
 
     def draw_head_bg(self):
         head, lab = getattr(self, "head", None), getattr(self, "h_bg", None)
-        if head is None or lab is None:
-            return
-        lab.setGeometry(head.rect())
-        w, h = head.width(), head.height()
-        pm = self.bg_pm
-        if w < 8 or h < 8 or pm is None or pm.isNull():
+        if head is not None and lab is not None:
+            lab.setGeometry(head.rect())
             lab.clear()
-            return
-        # mene rozmazany nahled: zmenseni a zpetne zvetseni
-        small = pm.scaled(max(24, w // 8), max(24, h // 8),
-                          Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
-        sc = small.scaled(w, h, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
-        out = QPixmap(w, h)
-        out.fill(Qt.transparent)
-        p = QPainter(out)
-        p.setRenderHint(QPainter.Antialiasing)
-        path = QPainterPath()
-        rr = GL_R * getattr(self, "_sc", 1.0)
-        path.addRoundedRect(QRectF(0, 0, w, h), rr, rr)
-        p.setClipPath(path)
-        p.drawPixmap((w - sc.width()) // 2, (h - sc.height()) // 2, sc)
-        g = QLinearGradient(0, 0, 0, h)
-        g.setColorAt(0.0, QColor(18, 20, 26, 40))
-        g.setColorAt(0.55, QColor(18, 20, 26, 155))
-        g.setColorAt(1.0, QColor(18, 20, 26, 238))
-        p.fillPath(path, g)
-        p.end()
-        lab.setPixmap(out)
 
     def load_lib(self):
         try:
@@ -1733,10 +1672,10 @@ class Main(QMainWindow):
                 it.setIcon(QIcon(pm))
             self.table.setItem(i, 0, it)
             st = self.stav(t)
-            for j, v in enumerate((t["artist"], "✔" if st.startswith("✓") else st,
+            for j, v in enumerate((t["artist"], "✓" if st.startswith("✓") else st,
                                    fmt(t["dur"] * 1000) if t["dur"] else "—"), 1):
                 cell = QTableWidgetItem(v)
-                if j == 2 and v == "✔":
+                if j == 2 and v == "✓":
                     cell.setForeground(QColor(GLASS["accent"]))
                 if j == 3:
                     cell.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
@@ -1768,12 +1707,12 @@ class Main(QMainWindow):
             it.setForeground(QColor("#6a6a6a"))
             self.side.addItem(it)
 
-        add("📚  Knihovna", ["lib"])
-        add("🎧  Objevovat", ["discover"])
-        head("PLAYLISTY")
+        add("Knihovna", ["lib"])
+        add("Objevovat", ["discover"])
+        head("Playlisty")
         for n in self.pls:
-            add(f"♫  {n}", ["pl", n])
-        add("＋  Nový playlist", ["new"])
+            add(n, ["pl", n])
+        add("Nový playlist", ["new"])
         row = -1
         for i in range(self.side.count()):
             if self.side.item(i).data(Qt.UserRole) == select:
@@ -1853,7 +1792,7 @@ class Main(QMainWindow):
         self.disc = False
         self.req += 1
         self.hist = []
-        self.h_kind.setText("KNIHOVNA")
+        self.h_kind.setText("Knihovna")
         self.h_title.setText("Knihovna")
         self.reload_view()
         self.status.setText(f"{len(self.lib)} skladeb" if self.lib
@@ -1864,7 +1803,7 @@ class Main(QMainWindow):
         self.disc = False
         self.req += 1
         self.hist = []
-        self.h_kind.setText("PLAYLIST")
+        self.h_kind.setText("Playlist")
         self.h_title.setText(name)
         self.reload_view()
         self.status.setText(f"Playlist · {len(self.tracks)} skladeb" if self.tracks
@@ -1875,7 +1814,7 @@ class Main(QMainWindow):
         self.mode, self.disc = "yt", True
         self.req += 1
         self.hist = []
-        self.h_kind.setText("OBJEVOVAT")
+        self.h_kind.setText("Objevovat")
         seeds = self.discover_seeds()
         if not seeds:
             self.h_title.setText("Objevovat")
@@ -1942,7 +1881,7 @@ class Main(QMainWindow):
         self.req += 1
         self.hist = []
         self.tracks = []
-        self.h_kind.setText("YOUTUBE")
+        self.h_kind.setText("YouTube")
         self.h_title.setText(title)
         self.refresh()
         self.status.setText("Hledám na YouTube…")
@@ -2057,9 +1996,7 @@ class Main(QMainWindow):
         self.mark_playing()
         self.load_lyrics(t)
         self.cover.clear()
-        self.cover.setText("♪")
         self.h_cover.clear()
-        self.h_cover.setText("♪")
         self.set_bg_cover(None)
         if t["cover"]:
             self.run(("cover", self.key), read_cover, t["cover"])
@@ -2392,7 +2329,7 @@ class Main(QMainWindow):
         self.f_line.setVisible(not on)
         self.f_note.setVisible(not on)
         self.bars.setVisible(on)
-        self.b_mode.setText("Aa" if on else "📊")
+        self.b_mode.setText("Aa" if on else "Vizualizér")
         self.b_mode.setToolTip("Zpět na text" if on else "Vizualizér: sloupce podle hudby")
         self._style(self.b_vis, f"color:{GLASS['accent']}" if on else "")
 

@@ -15,7 +15,8 @@ def selftest(path):
         text = "yt_dlp ok " + yt_dlp.version.__version__
         try:
             from yt_dlp.extractor import gen_extractors
-            text += f", extraktoru: {len(gen_extractors())}"
+            from yt_dlp.extractor.youtube import YoutubeIE
+            text += f", extraktoru: {len(gen_extractors())}, youtube: {bool(YoutubeIE._VALID_URL)}"
         except Exception as e:
             text += f", extraktory FAIL {e!r}"
     except Exception as e:

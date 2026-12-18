@@ -167,7 +167,7 @@ class PlayerVm(app: Application) : AndroidViewModel(app) {
         req++
         _ui.update {
             it.copy(
-                mode = "lib", section = null, kind = "KNIHOVNA", title = "Knihovna",
+                mode = "lib", section = null, kind = "Knihovna", title = "Knihovna",
                 status = if (it.songs.isEmpty()) "Knihovna je prázdná. Najdi skladbu a klepni na ni."
                 else "${it.songs.size} skladeb",
             )
@@ -179,7 +179,7 @@ class PlayerVm(app: Application) : AndroidViewModel(app) {
         req++
         _ui.update {
             it.copy(
-                mode = "pl", section = name, kind = "PLAYLIST", title = name,
+                mode = "pl", section = name, kind = "Playlist", title = name,
                 status = "Playlist se načítá…",
             )
         }
@@ -197,7 +197,7 @@ class PlayerVm(app: Application) : AndroidViewModel(app) {
         if (seeds.isEmpty()) {
             _ui.update {
                 it.copy(
-                    mode = "yt", section = null, kind = "OBJEVOVAT", title = "Objevovat",
+                    mode = "yt", section = null, kind = "Objevovat", title = "Objevovat",
                     tracks = emptyList(), status = "Knihovna je prázdná. Přidej pár skladeb a pak ti ukážu podobné.",
                 )
             }
@@ -205,7 +205,7 @@ class PlayerVm(app: Application) : AndroidViewModel(app) {
         }
         _ui.update {
             it.copy(
-                mode = "yt", section = null, kind = "OBJEVOVAT", title = "Podobné tvému poslechu",
+                mode = "yt", section = null, kind = "Objevovat", title = "Podobné tvému poslechu",
                 tracks = emptyList(), status = "Hledám skladby podobné: ${seeds.joinToString(", ")}…",
             )
         }
@@ -243,7 +243,7 @@ class PlayerVm(app: Application) : AndroidViewModel(app) {
         req++
         _ui.update {
             it.copy(
-                mode = "yt", section = null, kind = "YOUTUBE", title = "Hledání: $q",
+                mode = "yt", section = null, kind = "YouTube", title = "Hledání: $q",
                 tracks = emptyList(), status = "Hledám na YouTube…",
             )
         }

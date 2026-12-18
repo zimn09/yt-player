@@ -11,10 +11,10 @@ QT_LIB_SKIP = re.compile(
     r"PySide6/Qt/lib/libQt6("
     r"Quick|Qml|Quick3D|QuickControls2|QuickTemplates2|QuickWidgets|QuickDialogs2|"
     r"QuickDialogs2QuickImpl|QuickLayouts|QuickEffects|QuickParticles|QuickShapes|"
-    r"QuickTest|QuickTimeline|QuickVectorImage|Pdf|Designer|ShaderTools|Help|"
+    r"QuickTest|QuickTimeline|QuickVectorImage|Pdf|Designer|ShaderTools|Help|Svg|"
     r"Test|Sql|Xml|NetworkAuth|WebEngine\w*|WebChannel|Bluetooth|Nfc|Positioning|"
     r"Location|Sensors|SerialPort|SerialBus|TextToSpeech|MultimediaQuick|"
-    r"3DCore|3DRender|3DInput|3DLogic|3DAnimation|3DExtras|RemoteObjects|"
+    r"3DCore|3DRender|3DInput|3DLogic|3DAnimation|3DExtras|Svg|RemoteObjects|"
     r"Scxml|StateMachine|Languageserver|VirtualKeyboard|Charts|DataVisualization|"
     r"Grpc|HttpServer|OpcUa)\w*\.so"
 )
@@ -40,6 +40,8 @@ PATH_SKIP = re.compile(
     r"(" + _Q + r"qml/|" + _Q + r"translations/|"
     + _Q + r"plugins[/\\]qmltooling/|"
     + _Q + r"plugins[/\\]designer/|" + _Q + r"plugins[/\\]sqldrivers/|"
+    + _Q + r"plugins[/\\]iconengines/|"
+    + _Q + r"plugins[/\\]imageformats[/\\](libqsvg|qsvg)\.|"
     r"PySide6[/\\]translations/|" + _Q + r"lib[/\\]cmake/|"
     + _Q + r"plugins[/\\]platformthemes/|"
     + _Q + r"plugins[/\\]egldeviceintegrations/|"
@@ -72,7 +74,7 @@ PY_EXCLUDES = [
     "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtQuick3D", "PySide6.QtQuickWidgets",
     "PySide6.QtQuickControls2", "PySide6.QtPdf", "PySide6.QtPdfWidgets",
     "PySide6.QtDesigner", "PySide6.QtShaderTools", "PySide6.QtTest",
-    "PySide6.QtHelp", "PySide6.QtSql", "PySide6.QtXml", "PySide6.QtSvgWidgets",
+    "PySide6.QtHelp", "PySide6.QtSql", "PySide6.QtXml", "PySide6.QtSvg", "PySide6.QtSvgWidgets",
     "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtWebChannel",
     "PySide6.QtBluetooth", "PySide6.QtNfc", "PySide6.QtPositioning",
     "PySide6.QtLocation", "PySide6.QtSensors", "PySide6.QtSerialPort",
@@ -92,3 +94,30 @@ def filter_toc(toc):
             continue
         kept.append(entry)
     return kept
+
+
+# yt-dlp umi 900+ webu. Aplikace pouziva jen YouTube.
+YTDLP_KEEP = re.compile(
+    r"^yt_dlp\.extractor\.(youtube(\..*)?|generic|genericembeds|common|"
+    r"commonmistakes|commonprotocols|extractors|lazy_extractors|__init__)$"
+)
+
+def filter_ytdlp_hiddenimports(hiddenimports):
+    """Nech jen YouTube extraktory a jejich zavislosti."""
+    out = []
+    for name in hiddenimports:
+        if name.startswith("yt_dlp.extractor.") and not YTDLP_KEEP.match(name):
+            continue
+        out.append(name)
+    return out
+
+YTDLP_DATA_SKIP = re.compile(
+    r"^yt_dlp[/\\]extractor[/\\](?!"
+    r"(youtube[/\\.]|youtube$|generic\.py$|genericembeds\.py$|common\.py$|"
+    r"commonmistakes\.py$|commonprotocols\.py$|extractors\.py$|lazy_extractors\.py$|"
+    r"__init__\.py$))"
+)
+
+def filter_ytdlp_datas(toc):
+    """Vyhod zdrojove soubory ostatnich extraktoru."""
+    return [e for e in toc if not YTDLP_DATA_SKIP.search(e[0].replace("\\", "/"))]

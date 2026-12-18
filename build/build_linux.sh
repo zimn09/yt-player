@@ -5,7 +5,7 @@ ROOT=/home/roman/projects/ytplayer
 BUILD=$ROOT/build
 VENV=/home/roman/build-desktop/venv
 APPIMAGETOOL=/home/roman/build-desktop/dl/squashfs-root/AppRun
-DIST=$ROOT/dist
+DIST=/home/roman/projects/dist
 OUT=$DIST/YTPlayer-linux-x86_64.AppImage
 
 mkdir -p "$DIST"
@@ -37,7 +37,10 @@ printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/bin/
 chmod +x "$APPDIR/AppRun"
 chmod -R a+rX "$APPDIR"
 
-ARCH=x86_64 "$APPIMAGETOOL" --comp zstd --no-appstream "$APPDIR" "$OUT"
+ARCH=x86_64 "$APPIMAGETOOL" --comp zstd \
+  --mksquashfs-opt -Xcompression-level --mksquashfs-opt 22 \
+  --mksquashfs-opt -b --mksquashfs-opt 1M \
+  --no-appstream "$APPDIR" "$OUT"
 chmod +x "$OUT"
 rm -rf "$APPDIR"
 echo "Hotovo: $OUT"

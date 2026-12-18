@@ -23,7 +23,7 @@ data class LibFile(
 @Serializable
 data class FocusCfg(
     val font: String = "",
-    val weight: Int = 900,
+    val weight: Int = 700,
     val italic: Boolean = false,
     val color: String = "#ffffff",
     val bg: String = "Fialová noc",
@@ -69,18 +69,18 @@ val SECTIONS: List<Pair<String, List<String>>> = listOf(
 
 /** Barvy pozadi (stejne jako GRADIENTS v Python verzi). */
 val GRADIENTS: Map<String, List<IntArray>> = mapOf(
-    "Fialová noc" to listOf(intArrayOf(76, 42, 99), intArrayOf(43, 47, 99), intArrayOf(11, 9, 16)),
-    "Modrá noc" to listOf(intArrayOf(30, 52, 120), intArrayOf(22, 38, 82), intArrayOf(8, 10, 20)),
-    "Černá" to listOf(intArrayOf(34, 34, 40), intArrayOf(18, 18, 24), intArrayOf(8, 8, 10)),
-    "Růžová" to listOf(intArrayOf(110, 40, 90), intArrayOf(52, 30, 72), intArrayOf(10, 8, 14)),
-    "Zelená" to listOf(intArrayOf(24, 86, 74), intArrayOf(20, 52, 60), intArrayOf(8, 12, 14)),
+    "Fialová noc" to listOf(intArrayOf(24, 22, 30), intArrayOf(20, 19, 26), intArrayOf(14, 14, 18)),
+    "Modrá noc" to listOf(intArrayOf(20, 24, 32), intArrayOf(16, 19, 26), intArrayOf(12, 13, 16)),
+    "Černá" to listOf(intArrayOf(20, 20, 21), intArrayOf(17, 17, 18), intArrayOf(13, 13, 14)),
+    "Růžová" to listOf(intArrayOf(28, 22, 26), intArrayOf(21, 18, 22), intArrayOf(14, 13, 15)),
+    "Zelená" to listOf(intArrayOf(20, 26, 24), intArrayOf(16, 21, 20), intArrayOf(12, 14, 14)),
 )
 
 val TEXT_STYLES = listOf("Více řádků", "Dva řádky", "Jeden řádek")
 
 val TEXT_COLORS = listOf(
     "Bílá" to "#ffffff",
-    "Zelená" to "#35e08c",
+    "Zelená" to "#5aa87f",
     "Fialová" to "#b6a6ff",
     "Žlutá" to "#ffd166",
     "Růžová" to "#ff7ab6",

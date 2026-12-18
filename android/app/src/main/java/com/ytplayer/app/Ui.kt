@@ -39,6 +39,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -80,13 +81,13 @@ import kotlin.math.max
 import kotlin.math.min
 
 // ---------------------------------------------------------------- barvy
-val Accent = Color(0xFF35E08C)
-val Accent2 = Color(0xFF7C5CFF)
-val TextMain = Color(0xFFECE9F5)
-val TextDim = Color(0xFFA49FBA)
-val Panel = Color(0x73121420)
-val PanelStrong = Color(0x80121420)
-val PanelBorder = Color(0x14FFFFFF)
+val Accent = Color(0xFF5AA87F)
+val Accent2 = Color(0xFF5AA87F)
+val TextMain = Color(0xFFE8E8E8)
+val TextDim = Color(0xFF8F8F8F)
+val Panel = Color(0xFF171719)
+val PanelStrong = Color(0xFF18181A)
+val PanelBorder = Color(0xFF2C2C30)
 
 // ---------------------------------------------------------------- zaklad
 @Composable
@@ -110,7 +111,7 @@ fun App(vm: PlayerVm) {
             drawerState = drawer,
             drawerContent = {
                 ModalDrawerSheet(
-                    drawerContainerColor = Color(0xFF14131C),
+                    drawerContainerColor = Color(0xFF171719),
                     modifier = Modifier.width(280.dp),
                 ) {
                     Sidebar(
@@ -239,28 +240,16 @@ fun App(vm: PlayerVm) {
 // ---------------------------------------------------------------- pozadi
 @Composable
 fun Background(cfg: FocusCfg) {
-    val c = GRADIENTS[cfg.bg] ?: GRADIENTS["Fialová noc"]!!
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(
-                Brush.linearGradient(
-                    0f to Color(c[0][0], c[0][1], c[0][2]),
-                    0.5f to Color(c[1][0], c[1][1], c[1][2]),
-                    1f to Color(c[2][0], c[2][1], c[2][2]),
-                )
-            )
-            .background(Color(10, 8, 16, 82)),
-    )
+    Box(Modifier.fillMaxSize().background(Color(0xFF121214)))
 }
 
 @Composable
 private fun GlassCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(
         modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(Panel)
-            .border(1.dp, PanelBorder, RoundedCornerShape(16.dp)),
+            .border(1.dp, PanelBorder, RoundedCornerShape(8.dp)),
     ) { content() }
 }
 
@@ -276,27 +265,26 @@ fun Header(ui: Ui, onMenu: () -> Unit, onPlayAll: () -> Unit, onShuffleAll: () -
                 Box(
                     Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0x14FFFFFF)),
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Color(0xFF202024)),
                     contentAlignment = Alignment.Center,
                 ) {
                     AsyncImage(model = current?.cover ?: "", contentDescription = null, modifier = Modifier.fillMaxSize())
-                    if (current == null) Text("♪", color = Color(0x47FFFFFF), fontSize = 18.sp)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(ui.kind, color = Color(0xB8FFFFFF), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
+                    Text(ui.kind, color = TextDim, fontSize = 11.sp)
                     Text(
-                        ui.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,
+                        ui.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
-                    Text(ui.status, color = Color(0xA8FFFFFF), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(ui.status, color = TextDim, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                WideBtn("▶  Přehrát vše", true, Modifier.weight(1f), onPlayAll)
-                WideBtn("⤮  Náhodně", false, Modifier.weight(1f), onShuffleAll)
+                WideBtn("Přehrát vše", true, Modifier.weight(1f), onPlayAll)
+                WideBtn("Náhodně", false, Modifier.weight(1f), onShuffleAll)
             }
         }
     }
@@ -318,20 +306,31 @@ private fun SearchBar(value: String, onSearch: (String) -> Unit) {
         onValueChange = { text = it },
         modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 2.dp),
         singleLine = true,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(8.dp),
         placeholder = { Text("Hledat písničku nebo vložit odkaz…", color = TextDim, fontSize = 14.sp) },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch(text.trim()) }),
         trailingIcon = {
             Text(
-                "🔍",
-                fontSize = 16.sp,
+                "Hledat",
+                color = Accent,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(6.dp))
                     .clickable { onSearch(text.trim()) }
-                    .padding(8.dp),
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
             )
         },
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = TextMain,
+            unfocusedTextColor = TextMain,
+            focusedContainerColor = Color(0xFF141416),
+            unfocusedContainerColor = Color(0xFF141416),
+            focusedBorderColor = Accent,
+            unfocusedBorderColor = PanelBorder,
+            cursorColor = Accent,
+        ),
         textStyle = TextStyle(color = TextMain, fontSize = 15.sp),
     )
 }
@@ -367,17 +366,12 @@ private fun SongRow(ui: Ui, t: Song, playing: Boolean, onClick: () -> Unit, onLo
         Modifier
             .fillMaxWidth()
             .padding(vertical = 5.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(
-                when {
-                    playing -> Color(0x302DD4AA)
-                    else -> Color(0x0DFFFFFF)
-                }
-            )
+            .clip(RoundedCornerShape(6.dp))
+            .background(if (playing) Color(0xFF232B27) else Color(0x00000000))
             .border(
                 1.dp,
-                if (playing) Color(0x5F8CFFD7) else Color(0x08FFFFFF),
-                RoundedCornerShape(10.dp),
+                if (playing) Color(0xFF3E5C4B) else Color(0x00000000),
+                RoundedCornerShape(6.dp),
             )
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(12.dp),
@@ -386,16 +380,14 @@ private fun SongRow(ui: Ui, t: Song, playing: Boolean, onClick: () -> Unit, onLo
         Box(
             Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0x12FFFFFF)),
+                .clip(RoundedCornerShape(6.dp))
+                .background(Color(0xFF202024)),
             contentAlignment = Alignment.Center,
         ) {
             if (playing) {
                 EqIcon(ui.playing)
             } else if (t.cover.isNotEmpty()) {
                 AsyncImage(model = t.cover, contentDescription = null, modifier = Modifier.fillMaxSize())
-            } else {
-                Text("♪", color = Color(0x47FFFFFF))
             }
         }
         Spacer(Modifier.width(12.dp))
@@ -412,9 +404,9 @@ private fun SongRow(ui: Ui, t: Song, playing: Boolean, onClick: () -> Unit, onLo
         Column(horizontalAlignment = Alignment.End) {
             when {
                 ready -> Text("✓", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                pct != null -> Text("${pct.toInt()} %", color = Accent2, fontSize = 11.sp)
+                pct != null -> Text("${pct.toInt()} %", color = Accent, fontSize = 11.sp)
                 else -> TextButton(onClick = onDownload, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                    Text("⤓", color = TextDim, fontSize = 16.sp)
+                    Text("Stáhnout", color = TextDim, fontSize = 12.sp)
                 }
             }
             Text(if (t.dur > 0) fmt(t.dur * 1000L) else "—", color = TextDim, fontSize = 11.sp)
@@ -538,9 +530,9 @@ fun PlayerBar(
             }
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                WideBtn("📊  Vizualizér", false, Modifier.weight(1f), onVis)
-                WideBtn("🎤  Karaoke", false, Modifier.weight(1f), onFocus)
-                WideBtn(if (showLyrics) "Aa  Text ✓" else "Aa  Text", showLyrics, Modifier.weight(1f), onLyrics)
+                WideBtn("Vizualizér", false, Modifier.weight(1f), onVis)
+                WideBtn("Karaoke", false, Modifier.weight(1f), onFocus)
+                WideBtn(if (showLyrics) "Text ✓" else "Text", showLyrics, Modifier.weight(1f), onLyrics)
             }
         }
     }
@@ -552,11 +544,10 @@ private fun PlayBtn(text: String, onClick: () -> Unit) {
         Modifier
             .size(56.dp)
             .clip(CircleShape)
-            .background(Brush.verticalGradient(listOf(Color(0xFF52EFAA), Accent)))
-            .border(1.dp, Color(0x4DFFFFFF), CircleShape)
+            .background(Accent)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text(text, color = Color(0xFF04120B), fontSize = 19.sp, fontWeight = FontWeight.Bold) }
+    ) { Text(text, color = Color(0xFF0C1A13), fontSize = 19.sp, fontWeight = FontWeight.Bold) }
 }
 
 @Composable
@@ -564,9 +555,9 @@ private fun RoundBtn(text: String, size: Int, onClick: () -> Unit, on: Boolean =
     Box(
         Modifier
             .size(size.dp)
-            .clip(CircleShape)
-            .background(if (on) Color(0x2235E08C) else Color(0x12FFFFFF))
-            .border(1.dp, if (on) Color(0x6635E08C) else Color(0x29FFFFFF), CircleShape)
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (on) Color(0xFF24332C) else Color(0xFF202024))
+            .border(1.dp, if (on) Color(0xFF3E5C4B) else PanelBorder, RoundedCornerShape(8.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -580,16 +571,16 @@ private fun WideBtn(text: String, accent: Boolean, modifier: Modifier = Modifier
     Box(
         modifier
             .heightIn(min = 44.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (accent) Accent else Color(0x12FFFFFF))
-            .border(1.dp, if (accent) Color(0x40FFFFFF) else Color(0x29FFFFFF), RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(6.dp))
+            .background(if (accent) Accent else Color(0xFF202024))
+            .border(1.dp, if (accent) Accent else PanelBorder, RoundedCornerShape(6.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text, color = if (accent) Color(0xFF04120B) else TextMain, fontSize = 13.sp,
-            fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            text, color = if (accent) Color(0xFF0C1A13) else TextMain, fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -605,24 +596,24 @@ private fun SongActions(
 ) {
     val inLibrary = song.file.isNotEmpty() && java.io.File(song.file).exists()
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
-        Surface(color = Color(0xFF17161F), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = Color(0xFF1A1A1C), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp).verticalScroll(rememberScrollState())) {
                 Text(song.title, color = TextMain, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(8.dp))
-                MenuBtn("▶  Přehrát", TextMain) { vm.play(vm.ui.value.tracks.indexOfFirst { it.id == song.id }); onClose() }
+                MenuBtn("Přehrát", TextMain) { vm.play(vm.ui.value.tracks.indexOfFirst { it.id == song.id }); onClose() }
                 if (!inLibrary) {
-                    MenuBtn("⤓  Stáhnout do knihovny", TextMain) { vm.download(song); onClose() }
+                    MenuBtn("Stáhnout do knihovny", TextMain) { vm.download(song); onClose() }
                 }
-                Text("Přidat do playlistu", color = TextDim, fontSize = 11.sp, modifier = Modifier.padding(12.dp))
+                Text("Přidat do playlistu", color = TextDim, fontSize = 12.sp, modifier = Modifier.padding(12.dp))
                 for (name in ui.playlists.keys) {
-                    MenuBtn("♫  $name", TextMain) { vm.addToPlaylist(name, song); onClose() }
+                    MenuBtn(name, TextMain) { vm.addToPlaylist(name, song); onClose() }
                 }
-                MenuBtn("＋  Nový playlist…", TextMain, onNewPlaylist)
+                MenuBtn("Nový playlist…", TextMain, onNewPlaylist)
                 if (ui.mode == "pl" && ui.section != null) {
                     val pl = ui.section
-                    MenuBtn("✕  Odebrat z playlistu", TextMain) { vm.removeFromPlaylist(pl, song.id); onClose() }
-                    MenuBtn("↑  Posunout nahoru", TextMain) { vm.moveInPlaylist(song.id, -1); onClose() }
-                    MenuBtn("↓  Posunout dolů", TextMain) { vm.moveInPlaylist(song.id, 1); onClose() }
+                    MenuBtn("Odebrat z playlistu", TextMain) { vm.removeFromPlaylist(pl, song.id); onClose() }
+                    MenuBtn("Posunout nahoru", TextMain) { vm.moveInPlaylist(song.id, -1); onClose() }
+                    MenuBtn("Posunout dolů", TextMain) { vm.moveInPlaylist(song.id, 1); onClose() }
                 }
                 if (inLibrary) {
                     MenuBtn("Smazat z knihovny", Color(0xFFFF7A7A)) { vm.deleteSong(song.id); onClose() }
@@ -680,20 +671,20 @@ private fun Sidebar(
 ) {
     Column(Modifier.fillMaxHeight().padding(16.dp)) {
         Text(
-            "♪  YT Player", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier.padding(8.dp),
+            "YT Player", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(6.dp),
         )
-        DrawerItem("📚  Knihovna", ui.mode == "lib", onLibrary)
-        DrawerItem("🎧  Objevovat", ui.mode == "yt" && ui.kind == "OBJEVOVAT", onDiscover)
+        DrawerItem("Knihovna", ui.mode == "lib", onLibrary)
+        DrawerItem("Objevovat", ui.mode == "yt" && ui.kind == "Objevovat", onDiscover)
         Text(
-            "PLAYLISTY", color = Color(0xFF6A6A6A), fontSize = 11.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 14.dp, top = 20.dp, bottom = 8.dp),
+            "Playlisty", color = TextDim, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 12.dp, top = 16.dp, bottom = 6.dp),
         )
         LazyColumn(Modifier.weight(1f)) {
             itemsIndexed(ui.playlists.keys.toList()) { _, name ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) {
-                        DrawerItem("♫  $name", ui.mode == "pl" && ui.section == name, { onPlaylist(name) })
+                        DrawerItem(name, ui.mode == "pl" && ui.section == name, { onPlaylist(name) })
                     }
                     RoundBtn("✎", 38, { onRename(name) })
                     Spacer(Modifier.width(6.dp))
@@ -701,9 +692,9 @@ private fun Sidebar(
                 }
             }
         }
-        DrawerItem("＋  Nový playlist", false, onNewPlaylist)
+        DrawerItem("Nový playlist", false, onNewPlaylist)
         Spacer(Modifier.height(10.dp))
-        DrawerItem("⚙  Nastavení", false, onSettings)
+        DrawerItem("Nastavení", false, onSettings)
         Spacer(Modifier.height(16.dp))
         Text("Hlasitost", color = TextDim, fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp))
         Slider(
@@ -723,15 +714,15 @@ private fun DrawerItem(text: String, active: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (active) Color(0x2235E08C) else Color.Transparent)
-            .border(1.dp, if (active) Color(0x6135E08C) else Color.Transparent, RoundedCornerShape(10.dp))
+            .padding(vertical = 3.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(if (active) Color(0xFF24332C) else Color.Transparent)
+            .border(1.dp, if (active) Color(0xFF3E5C4B) else Color.Transparent, RoundedCornerShape(6.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 15.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
     ) {
         Text(
-            text, color = if (active) Accent else TextDim, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+            text, color = if (active) Accent else TextDim, fontSize = 14.sp, fontWeight = FontWeight.Medium,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -769,22 +760,15 @@ fun Bars(levels: () -> FloatArray, playing: Boolean, modifier: Modifier = Modifi
         val bw = max(2f, (size.width - gap * (n - 1)) / n)
         val cy = size.height / 2f
         val half = (cy - 6f) * 0.86f
-        val brush = Brush.verticalGradient(
-            listOf(
-                Color(176, 162, 240, 215),
-                Color(120, 190, 240, 215),
-                Color(70, 200, 150, 215),
-            )
-        )
         for (i in 0 until n) {
             val lv = max(VisEngine.MIN_V, min(1f, cur[i]))
             val bh = max(3f, lv * half)
             val x = i * (bw + gap)
             drawRoundRect(
-                brush = brush,
+                color = Accent,
                 topLeft = Offset(x, cy - bh),
                 size = Size(bw, bh * 2f),
-                cornerRadius = CornerRadius(bw / 2f, bw / 2f),
+                cornerRadius = CornerRadius(2f, 2f),
             )
         }
     }
@@ -794,7 +778,6 @@ fun Bars(levels: () -> FloatArray, playing: Boolean, modifier: Modifier = Modifi
 @Composable
 fun FocusOverlay(vm: PlayerVm, ui: Ui, onSettings: () -> Unit) {
     val cfg = ui.focusCfg
-    val c = GRADIENTS[cfg.bg] ?: GRADIENTS["Fialová noc"]!!
     val lyric = if (ui.lyrics?.status == "synced" && ui.lyricIndex >= 0 &&
         ui.lyricIndex < (ui.lyrics?.lines?.size ?: 0)
     ) ui.lyrics!!.lines[ui.lyricIndex].text else ""
@@ -808,19 +791,13 @@ fun FocusOverlay(vm: PlayerVm, ui: Ui, onSettings: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(
-                Brush.linearGradient(
-                    0f to Color(c[0][0], c[0][1], c[0][2]),
-                    0.5f to Color(c[1][0], c[1][1], c[1][2]),
-                    1f to Color(c[2][0], c[2][1], c[2][2]),
-                )
-            )
+            .background(Color(0xFF121214))
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
         Column(Modifier.fillMaxSize().padding(22.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                RoundBtn(if (ui.visMode) "Aa" else "📊", 40, vm::toggleVisMode)
+                RoundBtn(if (ui.visMode) "Aa" else "Viz", 40, vm::toggleVisMode)
                 Spacer(Modifier.width(10.dp))
                 RoundBtn("⚙", 40, onSettings)
                 Spacer(Modifier.width(10.dp))
@@ -853,7 +830,7 @@ fun FocusOverlay(vm: PlayerVm, ui: Ui, onSettings: () -> Unit) {
             Spacer(Modifier.height(20.dp))
             val cur = ui.songs.firstOrNull { it.id == ui.currentId }
             Text(
-                cur?.title ?: "—", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,
+                cur?.title ?: "—", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
             )
@@ -893,8 +870,8 @@ fun FocusOverlay(vm: PlayerVm, ui: Ui, onSettings: () -> Unit) {
                     ) { AsyncImage(model = nextSong.cover, contentDescription = null, modifier = Modifier.fillMaxSize()) }
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("DÁLE", color = Color(0x8CFFFFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
-                        Text(nextSong.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Dále", color = TextDim, fontSize = 11.sp)
+                        Text(nextSong.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(nextSong.artist, color = TextDim, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -1113,8 +1090,8 @@ private fun ChoiceRow(options: List<String>, selected: String, onPick: (String) 
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (o == selected) Color(0x2235E08C) else Color.Transparent)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(if (o == selected) Color(0xFF24332C) else Color.Transparent)
                     .clickable { onPick(o) }
                     .padding(horizontal = 12.dp, vertical = 12.dp),
             ) {
@@ -1138,11 +1115,12 @@ private fun Toast(ui: Ui) {
         AnimatedVisibility(visible && ui.toast.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
             Box(
                 Modifier
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0xAA0C0A14))
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Color(0xFF242426))
+                    .border(1.dp, Color(0xFF34343A), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
             ) {
-                Text(ui.toast, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text(ui.toast, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

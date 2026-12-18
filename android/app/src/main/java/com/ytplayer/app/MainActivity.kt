@@ -29,12 +29,17 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(
                 colorScheme = darkColorScheme(
                     primary = Accent,
+                    onPrimary = Color(0xFF0C1A13),
                     secondary = Accent2,
-                    background = Color(0xFF0B0910),
-                    surface = Color(0xFF14131C),
+                    background = Color(0xFF121214),
+                    onBackground = TextMain,
+                    surface = Color(0xFF171719),
+                    onSurface = TextMain,
+                    surfaceVariant = Color(0xFF1A1A1C),
+                    onSurfaceVariant = TextDim,
                 )
             ) {
-                Surface(Modifier.fillMaxSize(), color = Color(0xFF0B0910)) {
+                Surface(Modifier.fillMaxSize(), color = Color(0xFF121214)) {
                     val vm: PlayerVm = viewModel()
                     App(vm)
                 }

@@ -19,9 +19,14 @@ import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper
 import java.io.File
 import java.io.IOException
+import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Collections
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
 
 /** HTTP pro NewPipe (hledani a stazeni zvuku z YouTube). */
 class HttpDownloader : Downloader() {
@@ -203,35 +208,11 @@ object Yt {
         val ext = if (audio.format == MediaFormat.M4A) "m4a" else "webm"
         val target = Store.songFile(id, ext)
         val tmp = File(target.absolutePath + ".part")
-        var total = -1L
         try {
-            val conn = (URL(url).openConnection() as HttpURLConnection)
-            conn.connectTimeout = 20000
-            conn.readTimeout = 60000
-            conn.setRequestProperty("User-Agent", UA)
-            total = conn.contentLengthLong
-            conn.inputStream.use { input ->
-                tmp.outputStream().use { output ->
-                    val buf = ByteArray(64 * 1024)
-                    var done = 0L
-                    var last = 0f
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        output.write(buf, 0, n)
-                        done += n
-                        if (total > 0) {
-                            val pct = done * 100f / total
-                            if (pct - last >= 1f || pct >= 100f) {
-                                last = pct
-                                onProgress(pct.coerceIn(0f, 100f))
-                            }
-                        }
-                    }
-                }
-            }
-        } finally {
-            if (tmp.exists() && tmp.length() == 0L) tmp.delete()
+            downloadFast(url, tmp, onProgress)
+        } catch (e: Exception) {
+            if (tmp.exists()) tmp.delete()
+            throw e
         }
         if (!tmp.exists() || tmp.length() == 0L) throw IOException("Stazeny soubor je prazdny")
         if (target.exists()) target.delete()
@@ -256,6 +237,137 @@ object Yt {
             cover = cover,
             file = target.absolutePath,
         )
+    }
+
+    /** Stahne soubor najednou (jednim spojenim). */
+    private fun downloadSingle(url: String, tmp: File, onProgress: (Float) -> Unit) {
+        val conn = openFile(url)
+        val total = conn.contentLengthLong
+        conn.inputStream.use { input ->
+            tmp.outputStream().use { output ->
+                val buf = ByteArray(64 * 1024)
+                var done = 0L
+                var last = 0f
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    output.write(buf, 0, n)
+                    done += n
+                    if (total > 0) {
+                        val pct = done * 100f / total
+                        if (pct - last >= 1f || pct >= 100f) {
+                            last = pct
+                            onProgress(pct.coerceIn(0f, 100f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun openFile(url: String): HttpURLConnection {
+        val conn = (URL(url).openConnection() as HttpURLConnection)
+        conn.connectTimeout = 20000
+        conn.readTimeout = 60000
+        conn.setRequestProperty("User-Agent", UA)
+        conn.setRequestProperty("Accept-Encoding", "identity")
+        return conn
+    }
+
+    /** Stahne soubor po castech najednou (vice spojeni = vetsi rychlost). */
+    private fun downloadFast(url: String, tmp: File, onProgress: (Float) -> Unit) {
+        // zjisti velikost souboru a zda server umi rozsahy (Range)
+        var total = -1L
+        try {
+            val probe = openFile(url)
+            probe.setRequestProperty("Range", "bytes=0-0")
+            if (probe.responseCode == 206) {
+                val range = probe.getHeaderField("Content-Range") ?: ""
+                total = range.substringAfterLast('/').trim().toLongOrNull() ?: -1L
+            }
+            probe.disconnect()
+        } catch (e: Exception) {
+            total = -1L
+        }
+        val parts = 8
+        val minPart = 512L * 1024
+        if (total < minPart * 2) {
+            downloadSingle(url, tmp, onProgress)
+            return
+        }
+        val n = minOf(parts.toLong(), (total + minPart - 1) / minPart).toInt()
+        val partSize = (total + n - 1) / n
+        val raf = RandomAccessFile(tmp, "rw")
+        raf.setLength(total)
+        val lock = Any()
+        val done = AtomicLong(0)
+        var lastPct = -1f
+        val errors = Collections.synchronizedList(ArrayList<Throwable>())
+        val pool = Executors.newFixedThreadPool(n)
+        val latch = CountDownLatch(n)
+        for (i in 0 until n) {
+            val start = i * partSize
+            val end = minOf(total - 1, start + partSize - 1)
+            if (start > end) {
+                latch.countDown()
+                continue
+            }
+            pool.execute {
+                try {
+                    var attempt = 0
+                    while (true) {
+                        try {
+                            val conn = openFile(url)
+                            conn.setRequestProperty("Range", "bytes=$start-$end")
+                            val code = conn.responseCode
+                            if (code != 206) throw IOException("HTTP $code")
+                            conn.inputStream.use { input ->
+                                val buf = ByteArray(64 * 1024)
+                                var pos = start
+                                while (true) {
+                                    val m = input.read(buf)
+                                    if (m < 0) break
+                                    if (pos + m > end + 1) throw IOException("Castec je delsi nez soubor")
+                                    synchronized(lock) {
+                                        raf.seek(pos)
+                                        raf.write(buf, 0, m)
+                                    }
+                                    pos += m
+                                    val d = done.addAndGet(m.toLong())
+                                    val pct = (d * 100f / total).coerceIn(0f, 100f)
+                                    val report = synchronized(lock) {
+                                        if (pct - lastPct >= 1f || pct >= 100f) {
+                                            lastPct = pct
+                                            true
+                                        } else false
+                                    }
+                                    if (report) onProgress(pct)
+                                }
+                                if (pos < end + 1) throw IOException("Castec je kratka")
+                            }
+                            conn.disconnect()
+                            break
+                        } catch (e: Exception) {
+                            if (attempt++ >= 2) throw e
+                            Thread.sleep(400L * attempt)
+                        }
+                    }
+                } catch (e: Throwable) {
+                    errors.add(e)
+                } finally {
+                    latch.countDown()
+                }
+            }
+        }
+        try {
+            latch.await()
+        } finally {
+            pool.shutdownNow()
+            raf.close()
+        }
+        val err = synchronized(errors) { errors.firstOrNull() }
+        if (err != null) throw IOException(err.message ?: "Stazeni selhalo", err)
+        onProgress(100f)
     }
 
     /** Stahne data z odkazu (obal, obrazek). */
